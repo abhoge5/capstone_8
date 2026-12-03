@@ -1,0 +1,85 @@
+{% extends 'devices/base.html' %}
+
+{% block title %}Device inventory | NetPulse{% endblock %}
+
+{% block content %}
+<section class="page-heading inventory-heading">
+	<div>
+		<p class="eyebrow">NETWORK OPERATIONS <span>/</span> INVENTORY</p>
+		<h1>Device inventory</h1>
+		<p class="page-description">Search and filter registered network infrastructure.</p>
+	</div>
+	<a class="button button-primary" href="{% url 'admin:devices_device_add' %}"><span class="plus-icon" aria-hidden="true">+</span> Add device</a>
+</section>
+
+<section class="filter-panel" aria-label="Filter devices">
+	<form method="get" action="{% url 'device-list' %}" class="filter-form">
+		<div class="search-field">
+			<label for="device-search">Search inventory</label>
+			<input id="device-search" type="search" name="q" value="{{ search_query }}" placeholder="Name, ID, IP address or location">
+		</div>
+		<div class="select-field">
+			<label for="device-type">Device type</label>
+			<select id="device-type" name="device_type">
+				<option value="">All types</option>
+				{% for value, label in device_type_choices %}
+					<option value="{{ value }}"{% if selected_device_type == value %} selected{% endif %}>{{ label }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="select-field">
+			<label for="device-status">Status</label>
+			<select id="device-status" name="status">
+				<option value="">All statuses</option>
+				{% for value, label in status_choices %}
+					<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="filter-actions">
+			<button class="button button-primary" type="submit">Apply filters</button>
+			<a class="clear-link" href="{% url 'device-list' %}">Clear</a>
+		</div>
+	</form>
+</section>
+
+<section class="inventory-section" aria-labelledby="inventory-title">
+	<div class="table-heading">
+		<div>
+			<h2 id="inventory-title">Registered devices</h2>
+			<p>Sorted by device ID</p>
+		</div>
+		<span class="result-count">{{ devices|length }} result{{ devices|length|pluralize }}</span>
+	</div>
+	<div class="table-scroll">
+		<table class="device-table">
+			<thead>
+				<tr>
+					<th scope="col">Device ID</th>
+					<th scope="col">Name</th>
+					<th scope="col">Type</th>
+					<th scope="col">IP address</th>
+					<th scope="col">Status</th>
+					<th scope="col">Location</th>
+					<th scope="col">Created</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for device in devices %}
+					<tr>
+						<td class="device-id-cell">{{ device.device_id }}</td>
+						<td class="device-name-cell">{{ device.device_name }}</td>
+						<td>{{ device.get_device_type_display }}</td>
+						<td class="ip-cell">{{ device.ip_address }}</td>
+						<td><span class="status-pill{% if device.status == 'Online' %} status-pill-online{% else %} status-pill-offline{% endif %}"><span></span>{{ device.get_status_display }}</span></td>
+						<td>{{ device.location }}</td>
+						<td class="date-cell">{{ device.created_at|date:"M j, Y" }}</td>
+					</tr>
+				{% empty %}
+					<tr><td class="empty-cell" colspan="7"><span class="empty-mark" aria-hidden="true">—</span><strong>No devices found</strong><span>Try changing your search or filters, or add a device from the admin.</span></td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+{% endblock %}
